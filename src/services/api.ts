@@ -45,7 +45,7 @@ interface OrderData {
 
 // Environment configuration
 const config = {
-    BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
+    BASE_URL: process.env.NEXT_PUBLIC_BASE_URL || 'https://simplestore-server-np5o.vercel.app',
     TIMEOUT: parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT || '10000'),
     RETRY_ATTEMPTS: 3,
     RETRY_DELAY: 1000,
