@@ -1,103 +1,136 @@
-import Image from "next/image";
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import axios from 'axios';
+import ProductCard from './components/ProductCard';
+import { ArrowRight, Star, Users, Shield } from 'lucide-react';
+import { config } from '../config/env';
+
+interface Product {
+    _id: string;
+    name: string;
+    description: string;
+    price: number;
+    image: string;
+    category: string;
+    stock: number;
+}
+
+const API_URL = `${config.BASE_URL}/api`;
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    useEffect(() => {
+        const fetchFeaturedProducts = async () => {
+            try {
+                const response = await axios.get(`${API_URL}/products`);
+                // Get first 3 products as featured
+                setFeaturedProducts(response.data.slice(0, 3));
+            } catch (error) {
+                console.error('Error fetching products:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchFeaturedProducts();
+    }, []);
+
+    return (
+        <div className="min-h-screen">
+            {/* Hero Section */}
+            <section className="bg-gradient-to-r from-blue-600 to-purple-700 text-white py-20">
+                <div className="container mx-auto px-4 text-center">
+                    <h1 className="text-5xl font-bold mb-6">Welcome to SimpleStore</h1>
+                    <p className="text-xl mb-8 max-w-2xl mx-auto">
+                        Discover amazing products at unbeatable prices. Simple, secure, and gorgeous shopping experience.
+                    </p>
+                    <Link
+                        href="/products"
+                        className="inline-flex items-center space-x-2 bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                        <span>Shop Now</span>
+                        <ArrowRight className="w-5 h-5" />
+                    </Link>
+                </div>
+            </section>
+
+            {/* Features Section */}
+            <section className="py-16 bg-white">
+                <div className="container mx-auto px-4">
+                    <h2 className="text-3xl font-bold text-center mb-12 text-gray-900">Why Choose SimpleStore?</h2>
+                    <div className="grid md:grid-cols-3 gap-8">
+                        <div className="text-center">
+                            <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Star className="w-8 h-8 text-blue-600" />
+                            </div>
+                            <h3 className="text-xl font-semibold mb-2 text-gray-900">Quality Products</h3>
+                            <p className="text-gray-700">Carefully curated products with the highest quality standards.</p>
+                        </div>
+                        <div className="text-center">
+                            <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Shield className="w-8 h-8 text-green-600" />
+                            </div>
+                            <h3 className="text-xl font-semibold mb-2 text-gray-900">Secure Shopping</h3>
+                            <p className="text-gray-700">
+                                Your data and payments are protected with industry-standard security.
+                            </p>
+                        </div>
+                        <div className="text-center">
+                            <div className="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Users className="w-8 h-8 text-purple-600" />
+                            </div>
+                            <h3 className="text-xl font-semibold mb-2 text-gray-900">Customer Support</h3>
+                            <p className="text-gray-700">
+                                24/7 customer support to help you with any questions or concerns.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Featured Products */}
+            <section className="py-16 bg-gray-50">
+                <div className="container mx-auto px-4">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl font-bold mb-4">Featured Products</h2>
+                        <p className="text-gray-600">Check out our most popular products</p>
+                    </div>
+
+                    {isLoading ? (
+                        <div className="grid md:grid-cols-3 gap-6">
+                            {[1, 2, 3].map((i) => (
+                                <div key={i} className="bg-white rounded-lg shadow-md overflow-hidden animate-pulse">
+                                    <div className="w-full h-48 bg-gray-300"></div>
+                                    <div className="p-4">
+                                        <div className="h-4 bg-gray-300 rounded mb-2"></div>
+                                        <div className="h-3 bg-gray-300 rounded mb-3"></div>
+                                        <div className="h-6 bg-gray-300 rounded mb-3"></div>
+                                        <div className="h-10 bg-gray-300 rounded"></div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="grid md:grid-cols-3 gap-6">
+                            {featuredProducts.map((product) => (
+                                <ProductCard key={product._id} product={product} />
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="text-center mt-8">
+                        <Link
+                            href="/products"
+                            className="inline-flex items-center space-x-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            <span>View All Products</span>
+                            <ArrowRight className="w-5 h-5" />
+                        </Link>
+                    </div>
+                </div>
+            </section>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+    );
 }
